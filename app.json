@@ -1,25 +1,23 @@
 {
   "expo": {
-    "name": "top-set",
+    "name": "Top Set",
     "slug": "top-set",
+    "scheme": "topset",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "ios": { "bundleIdentifier": "com.connormurray.topset", "supportsTablet": true, "infoPlist": { "ITSAppUsesNonExemptEncryption": false } },
+    "web": { "output": "single", "bundler": "metro", "favicon": "./assets/icon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-sharing",
+      ["expo-audio", { "microphonePermission": false, "enableBackgroundPlayback": false }],
+      ["expo-splash-screen", { "backgroundColor": "#000000", "image": "./assets/icon.png", "imageWidth": 140 }],
+      ["expo-notifications", { "enableRemoteNotifications": false, "sounds": ["./assets/sounds/go.wav", "./assets/sounds/to_work.wav", "./assets/sounds/to_rest.wav", "./assets/sounds/to_done.wav"] }]
+    ]
   }
 }
