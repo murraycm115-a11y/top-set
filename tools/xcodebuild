@@ -1,0 +1,8 @@
+#!/bin/bash
+# Expo doesn't let Xcode fetch signing permissions once a team is saved, so new features and the weekly
+# 7-day renewal would fail. This stands in for xcodebuild and adds that for builds going to a real device.
+real=/usr/bin/xcodebuild
+for a in "$@"; do
+  case "$a" in id=*) exec "$real" "$@" -allowProvisioningUpdates -allowProvisioningDeviceRegistration ;; esac
+done
+exec "$real" "$@"

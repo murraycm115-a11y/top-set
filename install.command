@@ -4,7 +4,7 @@ cd "$(dirname "$0")" || exit 1
 export EXPO_NO_TELEMETRY=1 LANG="${LANG:-en_US.UTF-8}"
 stop() { echo; echo "STOPPED: $1"; echo; read -r -p "Press Return to close."; exit 1; }
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$PWD/tools:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # Get the newest version, then start over with it if this file itself may have changed.
 if [ -z "$TOPSET_FRESH" ]; then
