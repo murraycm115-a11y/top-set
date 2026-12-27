@@ -1,18 +1,32 @@
 #!/bin/bash
 # Puts Top Set on a plugged-in iPhone or iPad. Double-click it again each week: free Apple signing lasts 7 days.
 cd "$(dirname "$0")" || exit 1
-export EXPO_NO_TELEMETRY=1
+export EXPO_NO_TELEMETRY=1 LANG="${LANG:-en_US.UTF-8}"
 stop() { echo; echo "STOPPED: $1"; echo; read -r -p "Press Return to close."; exit 1; }
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-echo "Top Set installer"
+
+# Get the newest version, then start over with it if this file itself may have changed.
+if [ -z "$TOPSET_FRESH" ]; then
+  echo "Top Set installer"
+  git pull --ff-only 2>/dev/null || echo "(Using the copy already on this Mac.)"
+  TOPSET_FRESH=1 exec /bin/bash ./install.command
+fi
+
 xcodebuild -version >/dev/null 2>&1 || stop "Xcode isn't ready. Install Xcode from the App Store, open it once, then run this again."
 command -v node >/dev/null || stop "Node isn't installed. Get the LTS version from https://nodejs.org, then run this again."
-git pull --ff-only 2>/dev/null || echo "(Using the copy already on this Mac.)"
-npm ci --no-audit --no-fund || stop "The app's parts didn't download. Check your internet and run this again."
+
+# The iPhone project keeps generated files inside node_modules, so the two are always refreshed together, and only when needed.
+want="$(cat package-lock.json app.json | shasum | cut -d' ' -f1)"
+if [ ! -d node_modules ] || [ ! -d ios/Pods ] || [ "$(cat ios/.topset-ready 2>/dev/null)" != "$want" ]; then
+  npm ci --no-audit --no-fund || stop "The app's parts didn't download. Check your internet and run this again."
+  [ -d ios ] || npx expo prebuild -p ios --no-install || stop "The iPhone project didn't build."
+  if command -v pod >/dev/null; then (cd ios && pod install); else npx --yes pod-install ios; fi || stop "The iPhone parts didn't install. Copy the last lines above into Claude."
+  echo "$want" > ios/.topset-ready
+fi
+
 if ! grep -qE "DEVELOPMENT_TEAM = \"?[A-Z0-9]+" ios/*.xcodeproj/project.pbxproj 2>/dev/null; then
-  [ -d ios ] || npx expo prebuild -p ios || stop "The iPhone project didn't build."
-  open ios/*.xcworkspace 2>/dev/null || open ios/*.xcodeproj
+  open ios/*.xcworkspace
   echo
   echo "ONE-TIME SETUP, in the Xcode window that just opened:"
   echo "  1. Xcode menu > Settings > Accounts: add your Apple Account."
@@ -21,7 +35,7 @@ if ! grep -qE "DEVELOPMENT_TEAM = \"?[A-Z0-9]+" ios/*.xcodeproj/project.pbxproj 
   echo
   read -r -p "Then come back here and press Return. "
 fi
-echo; echo "Plug in and unlock your iPhone. Pick it from the list if asked."; echo
+echo; echo "Plug in and unlock your iPhone. If asked for a device, pick it with the arrow keys and press Return."; echo
 npx expo run:ios --device --configuration Release --no-bundler || stop "It didn't install. Copy the last lines above into Claude."
 echo; echo "Done. Top Set is on your phone. Your workouts were not touched."
 read -r -p "Press Return to close."
