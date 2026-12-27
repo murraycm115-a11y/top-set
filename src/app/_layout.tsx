@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { boot, status, useData } from '@/lib/store';
 import { bootTimers, whenRunEnds } from '@/lib/timers';
+import { bootLive } from '@/lib/live';
 import { finishRun } from '@/lib/workout';
 import { C, DoneBar, Sheets, T } from '@/ui';
 import { View } from 'react-native';
@@ -19,7 +20,7 @@ let started = false;
 export default function Root() {
   const [fonts, err] = useFonts({ Archivo_500Medium, Archivo_700Bold, SofiaSansExtraCondensed_800ExtraBold });
   useData();
-  useEffect(() => { if (started) return; started = true; boot().then(bootTimers); }, []);
+  useEffect(() => { if (started) return; started = true; boot().then(bootTimers).then(bootLive); }, []);
   const ok = (fonts || err) && (status.loaded || status.error);
   useEffect(() => { if (ok) Splash.hideAsync().catch(() => {}); }, [ok]);
   if (!ok) return <View style={{ flex: 1, backgroundColor: C.bg }} />;

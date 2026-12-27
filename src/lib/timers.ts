@@ -12,6 +12,8 @@ let rest: Rest | null = null, run: Run | null = null, rev = 0; const subs = new 
 const ping = () => { rev++; subs.forEach(f => f()); };
 export const useTimers = () => { useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => rev, () => rev); return { rest, run }; };
 export const getRun = () => run;
+export const getRest = () => rest;
+export const onTimers = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 
 /* ---------- sound ---------- */
 const FILES = { tick: require('../../assets/sounds/tick.wav'), work: require('../../assets/sounds/work.wav'), rest: require('../../assets/sounds/rest.wav'), done: require('../../assets/sounds/done.wav'), go: require('../../assets/sounds/go.wav') };

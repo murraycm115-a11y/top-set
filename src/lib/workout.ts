@@ -1,6 +1,8 @@
 import { bests, buildIndex, fillSets, group, isRecord, last, planText, restAfter, setText, uid, upNext, type Day, type Item, type Plan, type Session, type SetRow } from './logic';
 import { done, ex, index, live, main, S, save, setMain } from './store';
+import { begin, runEnded } from './live';
 import { startRest, stopRest, type Run } from './timers';
+import { total } from './logic';
 
 export const plainPlan = (id: string): Plan => { const e = ex(id), l = last(index(), e.id); const reps = e.kind === 'time' ? 30 : l?.sets[0]?.r ?? (e.kind === 'lift' ? 8 : 5); return { id: uid(), ex: e.id, sets: e.kind === 'lift' ? 3 : 4, lo: reps, hi: reps, rest: 90 }; };
 export function toItem(p: Plan, gym?: string): Item {
@@ -10,7 +12,7 @@ export function toItem(p: Plan, gym?: string): Item {
 export function startSession(day: Day | null, from?: { programId: string; week: number; day: number }): Session {
   const on = live(); if (on) return on;
   const gym = main().gym, s: Session = { id: uid(), name: day?.name ?? 'Workout', at: Date.now(), end: null, gym, items: (day?.items ?? []).map(p => toItem(p, gym)), ...from };
-  save('sessions', s); return s;
+  save('sessions', s); begin(s); return s;
 }
 export const patch = (s: Session, f: (c: Session) => void) => { const c: Session = JSON.parse(JSON.stringify(S.sessions[s.id] ?? s)); f(c); save('sessions', c); return c; };
 
@@ -52,7 +54,8 @@ export const approve = (id: string, w: number) => setMain({ loads: { ...main().l
 export function finishRun(r: Run) {
   const s = r.from && S.sessions[r.from.sid];
   if (s) { patch(s, x => { const it = x.items.find(i => i.id === r.from!.item); if (it) { it.done = true; it.int = r.cfg; } }); return; }
-  save('sessions', { id: uid(), name: r.title, at: r.start, end: Date.now(), gym: main().gym, items: [{ id: uid(), ex: 'intervals', lo: 0, hi: 0, rest: 0, sets: [], int: r.cfg, done: true }] });
+  const end = Math.min(Date.now(), r.start + (10 + total(r.cfg)) * 1000); runEnded(end, r.title);
+  save('sessions', { id: uid(), name: r.title, at: r.start, end, gym: main().gym, items: [{ id: uid(), ex: 'intervals', lo: 0, hi: 0, rest: 0, sets: [], int: r.cfg, done: true }] });
 }
 export const itemText = (it: Plan | Item) => planText(ex(it.ex), it);
 export const itemName = (it: Plan | Item) => it.ex === 'intervals' ? 'Intervals' : ex(it.ex).name;

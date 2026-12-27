@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { mmss, total } from '@/lib/logic';
-import { endRun, jump, pauseRun, startRun, useNow, useTimers, view, type Run } from '@/lib/timers';
+import { runBegan, runEnded } from '@/lib/live';
+import { endRun, getRun, jump, pauseRun, startRun, useNow, useTimers, view, type Run } from '@/lib/timers';
 import { Btn, C, Ic, T, Tap } from '@/ui';
 import { Strip } from './(tabs)/timer';
 
@@ -16,7 +17,7 @@ export default function RunScreen() {
   if (!r) return <View style={{ flex: 1, justifyContent: 'center', padding: 20, gap: 14 }}><T b s={20}>No timer is running</T><Btn t="Go to Timer" onPress={() => router.replace('/timer')} /></View>;
   if (!v) return ended.current ? <View style={{ flex: 1 }} /> : <View style={{ flex: 1, ...pad }}>
     <View style={{ flex: 1, justifyContent: 'center' }}><T big s={120}>Done</T><T s={19} c={C.dim}>{r.title}, {r.cfg.rounds} {r.cfg.rounds === 1 ? 'round' : 'rounds'}, {mmss(total(r.cfg))} total</T></View>
-    <View style={{ gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' }}><Btn kind="go" t={r.from ? 'Back to workout' : 'Back to timers'} onPress={back} />{!r.from && <Btn t="Repeat" onPress={() => startRun(r.cfg, r.title)} />}</View></View>;
+    <View style={{ gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center' }}><Btn kind="go" t={r.from ? 'Back to workout' : 'Back to timers'} onPress={back} />{!r.from && <Btn t="Repeat" onPress={() => { startRun(r.cfg, r.title); runBegan(getRun()!.start); }} />}</View></View>;
   const { p, q } = v, paused = r.paused != null, sec = Math.ceil(v.left / 1000), txt = sec < 60 ? String(sec) : mmss(sec), n = q[v.i + 1], wide = width > height;
   const full = paused || p.t === 'ready' ? C.bg : p.t === 'work' ? C.work : C.rest, deep = paused || p.t === 'ready' ? C.card : p.t === 'work' ? C.workDeep : C.restDeep, on = paused && p.t !== 'ready' ? (p.t === 'work' ? C.work : C.rest) : full === C.bg ? C.text : C.ink;
   const em = [...txt].reduce((a, c) => a + (c === ':' ? .24 : .48), 0), size = Math.min((width - 40) / em, (height - i.top - i.bottom - (wide ? 190 : 330)) / .86, 640);
@@ -30,7 +31,7 @@ export default function RunScreen() {
       <View pointerEvents="none" style={{ marginVertical: wide ? 10 : 18 }}><Strip c={r.cfg} now={v.i - 1} color={on} h={12} /></View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Ring c={on} label="Back" onPress={() => jump(-1)}><Ic n="back" c={on} s={26} /></Ring>
-        <HoldEnd c={on} onEnd={() => { ended.current = true; endRun(); back(); }} />
+        <HoldEnd c={on} onEnd={() => { ended.current = true; endRun(); if (!r.from) runEnded(null, r.title); back(); }} />
         <Ring c={on} label="Skip" onPress={() => jump(1)}><Ic n="skip" c={on} s={26} /></Ring></View>
     </View>
   </View>;

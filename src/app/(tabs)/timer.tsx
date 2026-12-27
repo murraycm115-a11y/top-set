@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { mmss, total, uid, type Interval } from '@/lib/logic';
 import { main, PRESETS, setMain, useData, type Preset } from '@/lib/store';
-import { startRun, useTimers } from '@/lib/timers';
+import { runBegan } from '@/lib/live';
+import { getRun, startRun, useTimers } from '@/lib/timers';
 import { askText, Btn, C, choose, H, Ic, IcBtn, Page, Row, StepRow, T, Tap } from '@/ui';
 
 const spec = (c: Interval) => `${mmss(c.work)}${c.rest ? ' / ' + mmss(c.rest) : ''} × ${c.rounds}`;
@@ -18,7 +19,7 @@ export default function Timer() {
   const put = (x: Partial<Interval>) => setC(o => ({ ...o, ...x })), hit = presets.find(p => same(p, c));
   const setP = (p: Preset[]) => setMain({ presets: p });
   const opts = async (p: Preset) => { const v = await choose(p.name, [{ t: 'Rename', v: 'name' }, { t: `Change to ${spec(c)}`, v: 'set' }, { t: 'Delete', v: 'del', bad: true }], spec(p)); if (v === 'name') { const n = await askText('Rename timer', p.name); if (n) setP(presets.map(x => x.id === p.id ? { ...x, name: n } : x)); } if (v === 'set') setP(presets.map(x => x.id === p.id ? { ...x, ...c } : x)); if (v === 'del') setP(presets.filter(x => x.id !== p.id)); };
-  const go = () => { setMain({ cur: c }); startRun(c, hit?.name ?? 'Intervals'); router.push('/run'); };
+  const go = () => { setMain({ cur: c }); startRun(c, hit?.name ?? 'Intervals'); runBegan(getRun()!.start); router.push('/run'); };
   return <Page tab foot={<Btn kind="go" t={run ? 'Back to the running timer' : 'Start'} onPress={run ? () => router.push('/run') : go} />}>
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}><T big s={96} accessibilityRole="header">{mmss(total(c))}</T><T c={C.dim}>total</T></View>
     <View style={{ marginVertical: 14 }}><Strip c={c} /></View>

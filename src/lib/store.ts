@@ -6,7 +6,7 @@ import { DB, type Row } from './db';
 import { buildIndex, importSetgraph, isDone, lib, slug, uid, type Exercise, type Index, type Interval, type Loads, type Pos, type Program, type Session } from './logic';
 
 export type Preset = Interval & { id: string; name: string };
-export type Main = { id: 'main'; active?: string; start?: Record<string, Pos & { at: number }>; loads?: Loads; gym?: string; gyms?: string[]; presets?: Preset[]; cur?: Interval; updated?: number };
+export type Main = { id: 'main'; active?: string; start?: Record<string, Pos & { at: number }>; loads?: Loads; gym?: string; gyms?: string[]; presets?: Preset[]; cur?: Interval; health?: boolean; updated?: number };
 type Lists = { programs: Program; sessions: Session; exercises: Exercise; settings: Main };
 type L = keyof Lists;
 export const S: { [K in L]: Record<string, Lists[K]> } = { programs: {}, sessions: {}, exercises: {}, settings: {} };
@@ -15,6 +15,7 @@ export const PRESETS: Preset[] = [{ id: 'tabata', name: 'Tabata', work: 20, rest
 let rev = 0; const subs = new Set<() => void>();
 export const ping = () => { rev++; subs.forEach(f => f()); };
 const sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const onData = sub;
 export const useData = () => { useSyncExternalStore(sub, () => rev, () => rev); return S; };
 
 export const status = { loaded: false, error: '', email: '', sync: '' as '' | 'Synced' | 'Syncing' | 'Offline, will sync later' | 'Sync failed, will retry', pending: 0 };

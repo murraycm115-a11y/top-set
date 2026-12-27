@@ -20,7 +20,7 @@ command -v node >/dev/null || stop "Node isn't installed. Get the LTS version fr
 team() { sed -nE 's/.*DEVELOPMENT_TEAM = "?([A-Z0-9]{10})"?;.*/\1/p' ios/*.xcodeproj/project.pbxproj 2>/dev/null | head -1; }
 [ -n "$(team)" ] && team > .team
 export TOPSET_TEAM="$(cat .team 2>/dev/null)"
-want="$(cat package-lock.json app.json app.config.js plugins/*.js | shasum | cut -d' ' -f1)"
+want="$(cat package-lock.json app.json app.config.js plugins/*.js $(find modules targets -type f \( -name "*.swift" -o -name "*.podspec" -o -name "*.js" -o -name "*.json" \) | sort) | shasum | cut -d' ' -f1)"
 if [ ! -d node_modules ] || [ ! -d ios/Pods ] || [ "$(cat ios/.topset-ready 2>/dev/null)" != "$want" ]; then
   npm ci --no-audit --no-fund || stop "The app's parts didn't download. Check your internet and run this again."
   # Safe on an existing project: it updates settings and puts the remembered signing team back.

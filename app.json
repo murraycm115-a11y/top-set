@@ -8,10 +8,19 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#000000",
-    "ios": { "bundleIdentifier": "com.connormurray.topset", "supportsTablet": true, "infoPlist": { "ITSAppUsesNonExemptEncryption": false } },
+    "ios": { "bundleIdentifier": "com.connormurray.topset", "supportsTablet": true, "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSSupportsLiveActivities": true,
+        "UIBackgroundModes": ["workout-processing"],
+        "NSHealthShareUsageDescription": "Top Set shows heart rate and calories with the workouts you log.",
+        "NSHealthUpdateUsageDescription": "Top Set saves the workouts you log to Apple Health and Fitness."
+      },
+      "entitlements": { "com.apple.developer.healthkit": true }
+    },
     "web": { "output": "single", "bundler": "metro", "favicon": "./assets/icon.png" },
     "plugins": [
       "./plugins/with-sqlite-xcode27",
+      "@bacons/apple-targets",
       "expo-router",
       "expo-sqlite",
       "expo-font",

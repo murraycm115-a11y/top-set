@@ -4,12 +4,15 @@ import { Linking, View } from 'react-native';
 import { alertsOn, askAlerts } from '@/lib/alerts';
 import { readPicked, shareText } from '@/lib/files';
 import { backup, importFile, main, setMain, signIn, signOut, status, sync, useData } from '@/lib/store';
+import { healthOn } from '@/lib/live';
+import { Live } from '@/lib/live-native';
 import { startRest } from '@/lib/timers';
 import { askText, Btn, C, choose, confirm, H, Input, Page, Row, T, tell } from '@/ui';
 
 export default function Settings() {
   useData(); const m = main(), [email, setEmail] = useState(''), [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(''), [ok, setOk] = useState<boolean | null>(null);
   useEffect(() => { alertsOn().then(setOk).catch(() => {}); }, []);
+  let card = true; try { card = Live?.cardAllowed() ?? true; } catch {}
   const go = async () => { setErr(''); setBusy('in'); const e = await signIn(email, pw); setBusy(''); setErr(e); if (!e) setPw(''); };
   const bring = async () => { try { const t = await readPicked(); if (!t) return; setBusy('file'); await new Promise(r => setTimeout(r, 50)); const msg = await importFile(t); setBusy(''); tell('Import finished', msg); } catch (e: any) { setBusy(''); tell('That file didn’t import', e?.message); } };
   return <Page><Stack.Screen options={{ title: 'Settings' }} />
@@ -23,6 +26,9 @@ export default function Settings() {
         <Input value={email} onChangeText={setEmail} placeholder="Email" accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="username" autoComplete="email" />
         <Input value={pw} onChangeText={setPw} placeholder="Password" accessibilityLabel="Password" secureTextEntry textContentType="password" autoComplete="current-password" onSubmitEditing={go} returnKeyType="go" />
         {!!err && <T c={C.bad} accessibilityLiveRegion="assertive">{err}</T>}<Btn t={busy === 'in' ? 'Signing in' : 'Sign in'} disabled={!email || !pw || !!busy} onPress={go} /></View>}
+    {!!Live && <><H t="Apple Health" />
+      <Row first t={healthOn() ? 'Workouts go to Apple Health' : 'Not saving to Apple Health'} sub={healthOn() ? 'Starting a workout here also starts an Apple workout, which shows up in Fitness' : 'Workouts are only saved in Top Set'} right={<T b c={C.work}>{healthOn() ? 'Turn off' : 'Turn on'}</T>} onPress={() => setMain({ health: !healthOn() })} />
+      <Row t="Lock screen and Dynamic Island" sub={card ? 'Shows your rest countdown and next set' : 'Off. Turn on Live Activities for Top Set in iPhone Settings'} right={card ? <T b c={C.work}>On</T> : <T b c={C.work}>Open Settings</T>} onPress={card ? undefined : () => Linking.openSettings()} /></>}
     <H t="Timer alerts" />
     <Row first t={ok ? 'Alerts are on' : 'Alerts are off'} sub={ok ? 'Beeps reach you when the phone is locked, unless it’s on silent or in a Focus' : 'Without them, timers can’t beep when the phone is locked'} right={ok ? undefined : <T b c={C.work}>Turn on</T>} onPress={ok ? undefined : async () => { const r = await askAlerts(); setOk(r); if (!r) Linking.openSettings(); }} />
     <Row t="Test it" sub="Starts a 10-second rest. Lock your phone and listen." right={<T b c={C.work}>Start</T>} onPress={() => { startRest(10, 'The locked-phone alert works.'); tell('Lock your phone now', 'You should hear it in 10 seconds.'); }} />
