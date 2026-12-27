@@ -43,6 +43,21 @@ if [ -z "$(team)" ]; then
   [ -n "$(team)" ] || stop "No Team is chosen in Xcode yet. Do step 3, then run this again."
   team > .team
 fi
+# Signs a scrap file first, so a missing permission shows up now and not after a long build.
+id="$(security find-identity -v -p codesigning 2>/dev/null | grep "Apple Development" | grep -oE "[0-9A-F]{40}" | head -1)"
+try_sign() { mkdir -p .expo && cp /bin/echo .expo/sign-test && codesign --force --sign "$id" .expo/sign-test 2>&1; }
+if [ -n "$id" ]; then
+  echo; echo "Checking your signing key. If a pop-up asks to use it, type your MAC LOGIN password and click ALWAYS ALLOW."
+  if ! try_sign >/dev/null; then
+    echo; echo "Your Mac is keeping the key locked. Type your Mac login password here and press Return."
+    echo "(Nothing shows while you type. That's normal.)"
+    security unlock-keychain "$HOME/Library/Keychains/login.keychain-db" || stop "That password didn't unlock the key. Run this again and use the password you log in to this Mac with."
+    echo "Now watch for the pop-up: Mac login password, then ALWAYS ALLOW."
+    try_sign || stop "Your Mac still won't let the app be signed. Copy the lines above into Claude."
+  fi
+  echo "Signing works."
+fi
+
 echo; echo "Plug in and unlock your iPhone. If asked for a device, pick it with the arrow keys and press Return."; echo
 npx expo run:ios --device --configuration Release --no-bundler || stop "It didn't install. Copy the last lines above into Claude."
 echo; echo "Done. Top Set is on your phone. Your workouts were not touched."
