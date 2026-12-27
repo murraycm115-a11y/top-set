@@ -11,6 +11,7 @@
     "ios": { "bundleIdentifier": "com.connormurray.topset", "supportsTablet": true, "infoPlist": { "ITSAppUsesNonExemptEncryption": false } },
     "web": { "output": "single", "bundler": "metro", "favicon": "./assets/icon.png" },
     "plugins": [
+      "./plugins/with-sqlite-xcode27",
       "expo-router",
       "expo-sqlite",
       "expo-font",
