@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { contacts, labels, mmss, nextUp, weekStart } from '@/lib/logic';
 import { done, ex, live, main, S, setMain, useData } from '@/lib/store';
 import { itemName, itemText, startSession } from '@/lib/workout';
@@ -14,7 +14,13 @@ export async function pickGym() {
   if (v) setMain({ gym: v }); return v ?? undefined;
 }
 
-export default function Train() {
+let landed = false;
+/** A computer is for writing programs, so that's where it opens. Train is still one click away. */
+export default function Home() {
+  const { width } = useWindowDimensions(), go = Platform.OS === 'web' && width >= 900 && !landed; landed = true;
+  const [first] = useState(go); return first ? <Redirect href="/programs" /> : <Train />;
+}
+function Train() {
   useData(); const [pick, setPick] = useState<{ week: number; day: number; for: string } | null>(null);
   const m = main(), p = m.active ? S.programs[m.active] : undefined, on = live(); useNow(!!on, 1000);
   const auto = p && nextUp(p, done(), m.start?.[p.id]), key = p && auto ? p.id + auto.week + auto.day : '', at = pick && pick.for === key ? pick : auto;

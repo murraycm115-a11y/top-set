@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { alertsOn, askAlerts } from '@/lib/alerts';
 import { readPicked, shareText } from '@/lib/files';
 import { backup, importFile, main, setMain, signIn, signOut, status, sync, useData } from '@/lib/store';
@@ -29,9 +29,9 @@ export default function Settings() {
     {!!Live && <><H t="Apple Health" />
       <Row first t={healthOn() ? 'Workouts go to Apple Health' : 'Not saving to Apple Health'} sub={healthOn() ? 'Starting a workout here also starts an Apple workout, which shows up in Fitness' : 'Workouts are only saved in Top Set'} right={<T b c={C.work}>{healthOn() ? 'Turn off' : 'Turn on'}</T>} onPress={() => setMain({ health: !healthOn() })} />
       <Row t="Lock screen and Dynamic Island" sub={card ? 'Shows your rest countdown and next set' : 'Off. Turn on Live Activities for Top Set in iPhone Settings'} right={card ? <T b c={C.work}>On</T> : <T b c={C.work}>Open Settings</T>} onPress={card ? undefined : () => Linking.openSettings()} /></>}
-    <H t="Timer alerts" />
+    {Platform.OS !== 'web' && <><H t="Timer alerts" />
     <Row first t={ok ? 'Alerts are on' : 'Alerts are off'} sub={ok ? 'Beeps reach you when the phone is locked, unless it’s on silent or in a Focus' : 'Without them, timers can’t beep when the phone is locked'} right={ok ? undefined : <T b c={C.work}>Turn on</T>} onPress={ok ? undefined : async () => { const r = await askAlerts(); setOk(r); if (!r) Linking.openSettings(); }} />
-    <Row t="Test it" sub="Starts a 10-second rest. Lock your phone and listen." right={<T b c={C.work}>Start</T>} onPress={() => { startRest(10, 'The locked-phone alert works.'); tell('Lock your phone now', 'You should hear it in 10 seconds.'); }} />
+    <Row t="Test it" sub="Starts a 10-second rest. Lock your phone and listen." right={<T b c={C.work}>Start</T>} onPress={() => { startRest(10, 'The locked-phone alert works.'); tell('Lock your phone now', 'You should hear it in 10 seconds.'); }} /></>}
     <H t="Gyms" />
     {(m.gyms ?? []).map((g, i) => <Row key={g} first={!i} t={g} right={g === m.gym ? <T b c={C.work}>Current</T> : undefined} onPress={async () => { const v = await choose(g, [{ t: 'Train here', v: 1 }, { t: 'Remove from list', v: 2, bad: true }]); if (v === 1) setMain({ gym: g }); if (v === 2) setMain({ gyms: m.gyms!.filter(x => x !== g), ...(m.gym === g && { gym: undefined }) }); }} />)}
     <Btn t="Add a gym" onPress={async () => { const g = await askText('Name this gym', '', 'Add'); if (g) setMain({ gyms: [...new Set([...(m.gyms ?? []), g])], gym: m.gym ?? g }); }} />

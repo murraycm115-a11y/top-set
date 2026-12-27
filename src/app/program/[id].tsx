@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
+import { Grid } from '@/grid';
 import { copyDay, labels, mmss, nextUp, uid, type Plan, type Program } from '@/lib/logic';
 import { done, drop, ex, main, S, save, setMain, useData } from '@/lib/store';
 import { itemName, itemText, move, plainPlan, remove, setRest } from '@/lib/workout';
@@ -8,8 +9,13 @@ import { pickExercise } from '../pick';
 import { makeCopy } from '../(tabs)/programs';
 import { askText, Btn, C, Chip, choose, confirm, H, Ic, IcBtn, Page, Row, Sheet, StepRow, T, Tap, tell } from '@/ui';
 
+/** On a computer this is a spreadsheet-style grid; on a phone or iPad it's a list. */
 export default function ProgramPage() {
-  const { id } = useLocalSearchParams<{ id: string }>(); useData(); const p = S.programs[id], m = main(), here = p && nextUp(p, done(), m.start?.[p.id]);
+  const { id } = useLocalSearchParams<{ id: string }>(); useData(); const { width } = useWindowDimensions(), p = S.programs[id];
+  return Platform.OS === 'web' && width >= 900 && p ? <Grid key={id} p={p} /> : <ProgramList id={id} />;
+}
+function ProgramList({ id }: { id: string }) {
+  useData(); const p = S.programs[id], m = main(), here = p && nextUp(p, done(), m.start?.[p.id]);
   const [w0, setW] = useState(here?.week ?? 0), [ed, setEd] = useState<{ d: number; i: number } | null>(null), [ahead, setAhead] = useState(true);
   if (!p) return <Page><T>This program was deleted.</T></Page>;
   const w = Math.min(w0, p.weeks.length - 1), wk = p.weeks[w], cur = ed && wk.days[ed.d]?.items[ed.i];

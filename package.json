@@ -44,7 +44,8 @@
     "phone": "expo run:ios --device --configuration Release",
     "web": "expo start --web",
     "check": "tsc --noEmit",
-    "test": "tsx --test src/lib/*.test.ts"
+    "test": "tsx --test src/lib/*.test.ts",
+    "build:web": "TOPSET_WEB=/top-set expo export -p web --output-dir dist && cp dist/index.html dist/404.html && touch dist/.nojekyll"
   },
   "private": true,
   "expo": {
